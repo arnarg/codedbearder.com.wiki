@@ -5,20 +5,18 @@
 ## Looking at the driver
 
 I started by looking at the driver installer using binwalk and strings. I tried to extract stuff from it but I couldn't find anything useful.
-Then I ran the installer using wine and after that was finished I could find files in `$WINEPREFIX/drive_c/users/arnar/Local\ Settings/Application\ Data/PCPanel\ Software/`. Most interesting to me was `PCPanel.exe` of course but I also
-noticed a folder called `jre/` indicating that this application was written in java.
-I used binwalk again but this time on the installed `PCPanel.exe` and it found a whole bunch of files. I extracted it and started looking through the files.
-In an assets folder I found some images the application uses.
-I was most drawn to a folder called `hid/` indicating that this was a hid device, I was a little worried it was just a serial device like I think the first wooden PCPanel was. Inside the hid folder I found a bunch of `.class` files whic
-h fits in line with a java application.
+Then I ran the installer using wine and after that was finished I could find files in `$WINEPREFIX/drive_c/users/arnar/Local\ Settings/Application\ Data/PCPanel\ Software/`. Most interesting to me was `PCPanel.exe` of course but I also noticed a folder called `jre/` indicating that this application was written in java.
 
-Using the java decompiler `cfr` on some of these files I could figure out the USB protocol. Most important ones are `DeviceCommunicationHandler.class` which handles incoming data from the PCPanel (knob turning and button clicking) and `
-OutputInterpreter.class` which handles sending data to the PCPanel (setting RGB state).
+I used binwalk again but this time on the installed `PCPanel.exe` and it found a whole bunch of files. I extracted it and started looking through the files.
+
+In an assets folder I found some images the application uses.
+I was most drawn to a folder called `hid/` indicating that this was a hid device, I was a little worried it was just a serial device like I think the first wooden PCPanel was. Inside the hid folder I found a bunch of `.class` files which fits in line with a java application.
+
+Using the java decompiler `cfr` on some of these files I could figure out the USB protocol. Most important ones are `DeviceCommunicationHandler.class` which handles incoming data from the PCPanel (knob turning and button clicking) and `OutputInterpreter.class` which handles sending data to the PCPanel (setting RGB state).
 
 My findings:
 
-Incoming data from PCPanel is 3 bytes long, the first being a message type (knob turn or button press), the second being the knob in question (I'm guessing 0-3, but I'll have to wait for my unit to test) and finally the last byte being
-the value of the knob turn or button press/release.
+Incoming data from PCPanel is 3 bytes long, the first being a message type (knob turn or button press), the second being the knob in question (I'm guessing 0-3, but I'll have to wait for my unit to test) and finally the last byte being the value of the knob turn or button press/release.
 
 ```
 KNOB_CHANGE=1
