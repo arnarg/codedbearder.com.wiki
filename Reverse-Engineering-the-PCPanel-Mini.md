@@ -1,5 +1,7 @@
 # PCPanel Reverse Engineering
 
+2021-02-13: I have ordered a unit but it hasn't been shipped yet so all I can do is look at the driver
+
 ## Looking at the driver
 
 I started by looking at the driver installer using binwalk and strings. I tried to extract stuff from it but I couldn't find anything useful.
